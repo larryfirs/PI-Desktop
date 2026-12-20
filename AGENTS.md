@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Policy-Sync: 2026-11-24.1
+Policy-Sync: 2026-12-20.1
 
 Mandatory rules for AI coding agents working in PI-Desktop.
 
@@ -205,6 +205,47 @@ Every development request uses:
 
 The primary checkout and local `main` are coordination surfaces, not
 development workspaces.
+
+### Branching model of this fork (standing decision)
+
+This repository is a fork with its own release line. The owner has made
+this a standing decision: apply it without asking for confirmation
+again.
+
+```text
+main     = read-only mirror of the upstream project
+release  = this fork's published version
+```
+
+* `main` receives upstream commits only. Never commit, merge, or push
+  fork work onto `main`. Use it only as the source when syncing
+  upstream.
+* `release` is the integration and publication target of this fork.
+* Every feature, fix, or chore starts from `origin/release` on its own
+  branch (`feat/...`, `fix/...`, `docs/...`, ...) in a dedicated
+  worktree, and is merged back into `release`.
+* To take upstream updates, merge `origin/main` into `release`. Do not
+  rebase or force-push `release`; it is a published branch.
+* Do not rebase a feature branch onto `main`. Refresh it against
+  `origin/release` (rebase while private, merge once shared).
+
+Wherever this file, `CLAUDE.md`, or a delivery spec says `origin/main`,
+`main`, or "merge into remote main" as the **target** of fork work,
+read `origin/release` / `release` instead. `origin/main` remains the
+**source** for upstream sync only. All other rules (worktree isolation,
+validation, E2E, commit hygiene) apply unchanged with `release` as the
+base.
+
+Base checks:
+
+```bash
+pnpm check:pr-base --base origin/release
+```
+
+The default `pnpm check:pr-base` compares against `origin/main` and is
+expected to fail on fork work. In GitHub Actions the check uses the
+pull request's real base branch, so open pull requests against
+`release`.
 
 ### Never
 

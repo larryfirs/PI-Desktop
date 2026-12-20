@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Policy-Sync: 2026-11-24.1
+Policy-Sync: 2026-12-20.1
 
 Instructions for Claude Code CLI and Claude Cowork on PI-Desktop.
 
@@ -29,6 +29,26 @@ Reply to the user in the language they used (Chinese request → Chinese answer,
 ---
 
 ## Hard rules (do not negotiate)
+
+### Worktree isolation
+
+Every request uses:
+
+```text
+1 request = 1 branch + 1 dedicated worktree
+```
+
+### Fork branching model (standing decision)
+
+Apply without asking again. This fork has its own release line:
+
+- `main` is a read-only mirror of upstream: receives upstream commits only, never fork work.
+- `release` is this fork's published version and the integration target.
+- Start every feature/fix/chore from `origin/release` on its own branch and worktree; merge it back into `release`.
+- Take upstream updates by merging `origin/main` into `release`. Never rebase or force-push `release`.
+- Refresh feature branches against `origin/release`, never rebase them onto `main`.
+- Where policy names `origin/main` / `main` as the **target** of fork work, read `origin/release` / `release` instead. `origin/main` stays the **source** for upstream sync only.
+- Run `pnpm check:pr-base --base origin/release`. The default base check against `origin/main` is expected to fail on fork work. Open pull requests against `release`.
 
 ### Worktree isolation
 
